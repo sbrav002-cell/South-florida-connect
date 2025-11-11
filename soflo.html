@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>South Florida Connect</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  /* ---------- fonts & root ---------- */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+  :root{
+    --bg1:#6a11cb; --bg2:#2575fc;
+    --accent1:#ffd957; --accent2:#ff7e5f;
+    --card-glow: 0 10px 30px rgba(255,126,95,0.12);
+    --glass: rgba(255,255,255,0.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:Inter,system-ui,Roboto,Arial, sans-serif;
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#fff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-y:scroll;
+    scroll-behavior:smooth;
+  }
+
+  /* ---------- animated gradient + floating circles ---------- */
+  .animated-bg{
+    position:fixed; inset:0; z-index:-5;
+    background: linear-gradient(120deg, rgba(106,17,203,0.95), rgba(37,117,252,0.95), rgba(114,58,255,0.9));
+    background-size:400% 400%;
+    animation: gradientFlow 20s ease-in-out infinite;
+    filter: blur(14px) saturate(1.05);
+    opacity:0.95;
+  }
+  @keyframes gradientFlow{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  .float-layer{position:fixed;inset:0;z-index:-4;pointer-events:none}
+  .circle{position:absolute;border-radius:50%;background:rgba(255,255,255,0.07);box-shadow:0 6px 20px rgba(0,0,0,0.12);will-change:transform,opacity;opacity:0.9}
+  @keyframes floatUp{0%{transform:translateY(120vh) scale(var(--s));opacity:0}10%{opacity:0.25}50%{opacity:0.5}100%{transform:translateY(-40vh) translateX(var(--dx)) scale(calc(var(--s)*0.95));opacity:0}}
+  
+  /* ---------- layout / nav ---------- */
+  nav{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:20;
+    width:min(1150px,92%);
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 18px; border-radius:14px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.06));
+    backdrop-filter: blur(8px);
+    border:1px solid rgba(255,255,255,0.05);
+  }
+  .logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .logo img{width:44px;height:44px;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.25))}
+  .logo h1{font-size:1rem;font-weight:700;letter-spacing:0.2px;margin:0}
+  ul.nav{display:flex;gap:12px;list-style:none}
+  ul.nav a{color:#fff;text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;transition:all .16s}
+  ul.nav a:hover{background:rgba(255,255,255,0.08);color:#080808}
+
+  /* ---------- hero ---------- */
+  header.hero{min-height:84vh; display:flex;align-items:center;justify-content:center;padding:120px 20px 80px}
+  .hero-inner{width:min(1100px,96%);display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center}
+  .hero-copy h2{font-size:2.25rem;line-height:1.05;margin-bottom:16px}
+  .hero-copy p{opacity:0.95;margin-bottom:18px}
+  .hero-cta{display:flex;gap:12px}
+  .btn{background:linear-gradient(45deg,var(--accent1),var(--accent2));color:#08161a;padding:12px 18px;border-radius:12px;border:none;font-weight:700;cursor:pointer;box-shadow:var(--card-glow);transition:transform .14s,opacity .14s}
+  .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff}
+  .btn:hover{transform:translateY(-6px)}
+  .hero-right{background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));padding:18px;border-radius:12px;backdrop-filter: blur(6px)}
+
+  /* ---------- sections ---------- */
+  main{width:min(1150px,96%);margin:0 auto;padding-bottom:42px}
+  section{padding:42px 0}
+  .section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .muted{opacity:0.9}
+
+  /* ---------- businesses ---------- */
+  .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .chip{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.06);cursor:pointer;border:1px solid rgba(255,255,255,0.03)}
+  .chip.active{background:linear-gradient(90deg,rgba(255,255,255,0.12),rgba(255,255,255,0.06));box-shadow:0 8px 30px rgba(0,0,0,0.12)}
+  #businessSearch{padding:8px 12px;border-radius:10px;border:none;min-width:220px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .card{background:rgba(255,255,255,0.06);border-radius:12px;padding:14px;position:relative;transition:transform .18s,box-shadow .18s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 12px 34px rgba(0,0,0,0.18)}
+  .cat-badge{display:inline-block;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.12);font-weight:600;margin-bottom:8px}
+  .card h3{margin:6px 0}
+  .desc{opacity:0.92;margin-bottom:8px}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+  .fav-btn{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:8px;border-radius:10px;color:#fff}
+  .fav-btn.active{background:linear-gradient(45deg,#ff9e9e,#ffc87a);color:#08161a}
+
+  .deal{display:inline-block;margin-top:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));font-weight:700;color:#fff}
+
+  /* reviews list */
+  .reviews{margin-top:12px;background:rgba(0,0,0,0.12);padding:10px;border-radius:8px;display:none}
+  .review{background:rgba(255,255,255,0.03);padding:8px;border-radius:8px;margin-bottom:8px}
+  .stars{color:goldenrod;font-weight:800}
+
+  /* review modal */
+  .modal{
+    position:fixed;inset:0;display:none;justify-content:center;align-items:center;background:rgba(0,0,0,0.55);z-index:40;padding:20px;
+  }
+  .modal .sheet{background:#fff;color:#08161a;padding:18px;border-radius:12px;width:100%;max-width:520px}
+  .modal input,.modal textarea, .modal select{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-bottom:10px}
+
+  /* schools */
+  .schools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .school-card{background:rgba(255,255,255,0.06);padding:12px;border-radius:12px;cursor:pointer}
+  .email-card{display:none;margin-top:8px;background:#fff;color:#08161a;padding:10px;border-radius:8px}
+
+  /* contact */
+  form.contact{display:flex;flex-direction:column;gap:8px;max-width:520px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));padding:14px;border-radius:12px}
+  form.contact input, form.contact textarea{padding:10px;border-radius:8px;border:none}
+  .small{font-size:0.9rem;opacity:0.9}
+
+  /* footer */
+  footer{margin-top:28px;padding:18px;text-align:center;color:rgba(255,255,255,0.85)}
+
+  /* responsive */
+  @media (max-width:900px){
+    .hero-inner{grid-template-columns:1fr}
+    nav{left:8px;right:8px;transform:none;width:auto}
+  }
+</style>
+</head>
+<body>
+
+  <!-- animated backgrounds -->
+  <div class="animated-bg" aria-hidden="true"></div>
+  <div class="float-layer" aria-hidden="true">
+    <div class="circle" style="--s:1.1;--dx:5vw;--dur:40s;width:300px;height:300px;left:6%;bottom:-55vh;opacity:0.08;animation:floatUp 40s linear infinite"></div>
+    <div class="circle" style="--s:.8;--dx:-8vw;--dur:34s;width:200px;height:200px;left:68%;bottom:-45vh;opacity:0.07;animation:floatUp 34s linear infinite"></div>
+    <div class="circle" style="--s:.6;--dx:10vw;--dur:28s;width:140px;height:140px;left:30%;bottom:-40vh;opacity:0.06;animation:floatUp 28s linear infinite"></div>
+    <div class="circle" style="--s:.45;--dx:-5vw;--dur:32s;width:100px;height:100px;left:86%;bottom:-60vh;opacity:0.06;animation:floatUp 32s linear infinite"></div>
+    <div class="circle" style="--s:.75;--dx:12vw;--dur:36s;width:160px;height:160px;left:20%;bottom:-60vh;opacity:0.05;animation:floatUp 36s linear infinite"></div>
+  </div>
+
+  <!-- nav -->
+  <nav>
+    <div class="logo" onclick="location.href='#home'">
+      <img src="https://img.icons8.com/ios-filled/100/ffffff/handshake.png" alt="logo">
+      <h1>South Florida Connect</h1>
+    </div>
+    <ul class="nav">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#businesses">Businesses</a></li>
+      <li><a href="#schools">Schools</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="home">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h2>Connecting South Florida’s Volunteers, Students, and Local Businesses</h2>
+        <p class="muted">Find local businesses, help them grow, and coordinate volunteers and student service hours — all in one cheerful place. Browse businesses, leave reviews, save favorites, or contact us to request volunteers.</p>
+        <div class="hero-cta">
+          <button class="btn" onclick="document.getElementById('businesses').scrollIntoView({behavior:'smooth'})">Get Started</button>
+          <button class="btn secondary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Contact Us</button>
+        </div>
+      </div>
+
+      <aside class="hero-right">
+        <h3 style="margin-bottom:8px">How it works</h3>
+        <ol class="small" style="line-height:1.6;color:rgba(255,255,255,0.95)">
+          <li>Browse local businesses by category or search.</li>
+          <li>Leave a rating & review (quick verification prevents bots).</li>
+          <li>Mark favorites so your team can follow up later.</li>
+          <li>Businesses can request volunteers via our contact form.</li>
+        </ol>
+      </aside>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- Businesses -->
+    <section id="businesses">
+      <div class="section-title">
+        <h2>Local Businesses</h2>
+        <div class="muted">Support local — save favorites, view deals, and leave reviews.</div>
+      </div>
+
+      <div class="controls">
+        <div class="chip active" data-cat="all" onclick="setCategory('all')">All</div>
+        <div class="chip" data-cat="Food" onclick="setCategory('Food')">Food</div>
+        <div class="chip" data-cat="Retail" onclick="setCategory('Retail')">Retail</div>
+        <div class="chip" data-cat="Services" onclick="setCategory('Services')">Services</div>
+        <input id="businessSearch" placeholder="Search businesses..." oninput="renderBusinesses()" />
+      </div>
+
+      <div id="businessGrid" class="grid"></div>
+    </section>
+
+    <!-- Schools -->
+    <section id="schools">
+      <div class="section-title">
+        <h2>Schools (Counselor Contacts)</h2>
+        <div class="muted">Click a school to reveal the counselor email for volunteer coordination.</div>
+      </div>
+      <div class="schools-grid" id="schoolsGrid">
+        <!-- inserted by JS -->
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section id="reviews">
+      <div class="section-title">
+        <h2>Reviews</h2>
+        <div class="muted">Leave honest reviews. All reviews & favorites are stored locally in your browser.</div>
+      </div>
+      <div style="max-width:900px;margin:0 auto;">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <label class="small">Leave a review for:</label>
+          <select id="reviewBusinessSelect" style="padding:8px;border-radius:8px;border:none"></select>
+          <button class="btn" onclick="openReviewModal()">Write Review</button>
+        </div>
+
+        <div id="allReviews" class="small"></div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="section-title">
+        <h2>Contact Us</h2>
+        <div class="muted">Businesses: submit volunteer requests and we'll connect you with students and schools.</div>
+      </div>
+
+      <form class="contact" id="contactForm">
+        <input name="name" placeholder="Your name" required>
+        <input name="business" placeholder="Business name" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <textarea name="message" rows="5" placeholder="Tell us what volunteer help you need..." required></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn" type="submit">Send Request</button>
+          <div id="contactStatus" class="small" style="margin-left:6px"></div>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <footer>&copy; 2025 South Florida Connect — Built to support local businesses & volunteerism.</footer>
+
+  <!-- review modal -->
+  <div class="modal" id="reviewModal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <h3 style="margin-bottom:8px">Leave a Review</h3>
+      <div style="margin-bottom:10px"><strong id="modalBusinessName"></strong></div>
+      <input id="reviewerName" placeholder="Your name (or organization)" required>
+      <select id="reviewRating" required>
+        <option value="">Choose rating</option>
+        <option value="5">★★★★★ 5</option>
+        <option value="4">★★★★ 4</option>
+        <option value="3">★★★ 3</option>
+        <option value="2">★★ 2</option>
+        <option value="1">★ 1</option>
+      </select>
+      <textarea id="reviewText" rows="4" placeholder="Your review..." required></textarea>
+      <div style="margin-bottom:8px" id="captchaWrap">
+        <label id="captchaQuestion" class="small"></label>
+        <input id="captchaAnswer" placeholder="Answer" style="margin-top:6px;padding:8px;border-radius:8px;border:1px solid #ddd" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+        <button class="btn secondary" onclick="closeReviewModal()" type="button">Cancel</button>
+        <button class="btn" onclick="submitReview()">Submit Review</button>
+      </div>
+      <div id="reviewStatus" class="small" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+<script>
+/* ---------------- data ---------------- */
+const BUSINESSES = [
+  { id:'panther', name:'Panther Coffee', desc:'Micro-roaster and cafe offering specialty coffee and community events.', category:'Food', deal:'10% off for student volunteers' },
+  { id:'booksbooks', name:'Books & Books', desc:'Independent bookstore with local author events and literacy programs.', category:'Retail', deal:'Buy 2 get 1 50% (students)' },
+  { id:'salty', name:'The Salty Donut', desc:'Artisan donuts and small-batch pastries in Wynwood.', category:'Food', deal:'Free mini donut for first-time volunteers' },
+  { id:'wynwoodwalls', name:'Wynwood Walls Art Tours', desc:'Guided tours of Miami’s famous street art and murals.', category:'Services', deal:'Group discount for student volunteer events' },
+  { id:'joes', name:"Joe's Stone Crab", desc:'Iconic Miami Beach seafood restaurant (seasonal stone crab).', category:'Food', deal:'Coupon for future dining' },
+  { id:'funkybuddha', name:'Funky Buddha Brewery', desc:'Popular craft brewery with tasting room and events (Oakland Park).', category:'Services', deal:'Brewery tour passes for volunteers' },
+  { id:'quarterdeck', name:'Quarterdeck Restaurants', desc:'Local seafood spots in Fort Lauderdale with community tables.', category:'Food', deal:'Special group menu for volunteer groups' },
+  { id:'mojo', name:'Mojo Donuts', desc:'Locally loved donut shop in Pembroke Pines.', category:'Food', deal:'Free coffee with volunteer order' },
+  { id:'wholesome', name:'The Wholesome Spot', desc:'Pet supplies and grooming in Doral, supporting local rescues.', category:'Retail', deal:'Discount on pet supplies for volunteers' },
+  { id:'jugofresh', name:'JugoFresh', desc:'Organic juices and smoothies around Miami with fresh ingredients.', category:'Food', deal:'Buy 1 get 1 small drink' },
+];
+
+/* ---------- local storage helpers ---------- */
+const LS_REV_KEY = 'sfconnect_reviews_v1';
+const LS_FAV_KEY = 'sfconnect_favs_v1';
+
+function loadReviews(){
+  try { return JSON.parse(localStorage.getItem(LS_REV_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveReviews(data){ localStorage.setItem(LS_REV_KEY, JSON.stringify(data)); }
+function loadFavs(){ try { return JSON.parse(localStorage.getItem(LS_FAV_KEY)) || {}; } catch(e){ return {}; } }
+function saveFavs(data){ localStorage.setItem(LS_FAV_KEY, JSON.stringify(data)); }
+
+/* ---------- rendering ---------- */
+let activeCategory = 'all';
+
+function setCategory(cat){
+  activeCategory = cat;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+  renderBusinesses();
+}
+
+function renderBusinesses(){
+  const grid = document.getElementById('businessGrid');
+  grid.innerHTML = '';
+  const query = (document.getElementById('businessSearch')?.value || '').toLowerCase();
+  const favs = loadFavs();
+  const reviews = loadReviews();
+
+  BUSINESSES.forEach(b => {
+    if(activeCategory !== 'all' && b.category !== activeCategory) return;
+    if(query && !(b.name.toLowerCase().includes(query) || b.desc.toLowerCase().includes(query))) return;
+
+    const card = document.createElement('div'); card.className='card';
+    card.id = 'card-'+b.id;
+    const avgData = getAverageRating(b.id);
+    card.innerHTML = `
+      <div class="cat-badge">${b.category}</div>
+      <h3>${b.name}</h3>
+      <div class="desc">${b.desc}</div>
+      <div class="deal">Deal: ${b.deal}</div>
+      <div class="meta">
+        <div class="small"><span class="stars">${renderStars(avgData.avg)}</span> ${avgData.count?avgData.avg.toFixed(1):'—'} (${avgData.count} reviews)</div>
+        <div>
+          <button class="fav-btn ${favs[b.id] ? 'active':''}" onclick="toggleFav(event,'${b.id}')">${favs[b.id]?'★ Favorited':'☆ Favorite'}</button>
+        </div>
+      </div>
+      <div style="margin-top:10px" class="btn-row">
+        <button class="btn secondary" onclick="openReviewModal('${b.id}')">Leave Review</button>
+        <button class="btn secondary" onclick="toggleReviews(event,'${b.id}')">View Reviews</button>
+        <button class="btn secondary" onclick="showDeal('${b.id}')">See Deal</button>
+      </div>
+      <div class="reviews" id="reviews-${b.id}"></div>
+    `;
+    grid.appendChild(card);
+
+    // populate reviews area
+    renderReviewsFor(b.id);
+  });
+
+  // update review selector
+  const sel = document.getElementById('reviewBusinessSelect');
+  sel.innerHTML = BUSINESSES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+  renderAllReviewsList();
+}
+
+/* ---------- favorites ---------- */
+function toggleFav(e,id){
+  e.stopPropagation();
+  const favs = loadFavs();
+  favs[id] = !favs[id];
+  saveFavs(favs);
+  renderBusinesses();
+}
+
+/* ---------- reviews ---------- */
+function getAverageRating(bid){
+  const all = loadReviews()[bid] || [];
+  if(!all.length) return {avg:0,count:0};
+  const sum = all.reduce((s,r)=>s+r.rating,0);
+  return {avg: sum / all.length, count: all.length};
+}
+function renderStars(avg){
+  if(!avg) return '☆☆☆☆☆';
+  const full = Math.round(avg);
+  return '★'.repeat(full) + '☆'.repeat(5-full);
+}
+function renderReviewsFor(bid){
+  const reviewsEl = document.getElementById('reviews-'+bid);
+  if(!reviewsEl) return;
+  const arr = loadReviews()[bid] || [];
+  if(!arr.length){ reviewsEl.style.display='none'; reviewsEl.innerHTML=''; return; }
+  reviewsEl.style.display='block';
+  reviewsEl.innerHTML = arr.slice().reverse().map(r=>`
+    <div class="review"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${escapeHtml(r.name)}</strong><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div>
+    <div style="margin-top:6px">${escapeHtml(r.text)}</div><div style="margin-top:6px;font-size:0.85rem;color:rgba(0,0,0,0.6)">On ${new Date(r.date).toLocaleString()}</div></div>
+  `).join('');
+}
+
+function toggleReviews(e,bid){
+  e.stopPropagation();
+  const el = document.getElementById('reviews-'+bid);
+  if(!el) return;
+  el.style.display = el.style.display==='block' ? 'none' : 'block';
+}
+
+/* ---------- review modal & submission ---------- */
+let modalTargetId = null;
+
+function openReviewModal(bid=null){
+  modalTargetId = bid || document.getElementById('reviewBusinessSelect').value;
+  if(!modalTargetId) return alert('Select a business to review.');
+  const b = BUSINESSES.find(bb=>bb.id===modalTargetId);
+  document.getElementById('modalBusinessName').innerText = b.name;
+  document.getElementById('reviewerName').value='';
+  document.getElementById('reviewText').value='';
+  document.getElementById('reviewRating').value='';
+  // generate simple math captcha
+  const a = Math.floor(Math.random()*8)+2;
+  const c = Math.floor(Math.random()*8)+1;
+  document._captchaExpected = a + c;
+  document.getElementById('captchaQuestion').innerText = `Human check: what is ${a} + ${c}?`;
+  document.getElementById('captchaAnswer').value='';
+  document.getElementById('reviewStatus').innerText='';
+  document.getElementById('reviewModal').style.display='flex';
+  document.getElementById('reviewModal').setAttribute('aria-hidden','false');
+}
+
+function closeReviewModal(){
+  document.getElementById('reviewModal').style.display='none';
+  document.getElementById('reviewModal').setAttribute('aria-hidden','true');
+}
+
+function submitReview(){
+  const name = document.getElementById('reviewerName').value.trim();
+  const text = document.getElementById('reviewText').value.trim();
+  const rating = parseInt(document.getElementById('reviewRating').value);
+  const answer = parseInt(document.getElementById('captchaAnswer').value);
+  const expected = document._captchaExpected;
+  if(!name || !text || !rating){ document.getElementById('reviewStatus').innerText='Please fill all fields.'; return; }
+  if(answer !== expected){ document.getElementById('reviewStatus').innerText='Human check failed — try again.'; return; }
+
+  const reviews = loadReviews();
+  if(!reviews[modalTargetId]) reviews[modalTargetId] = [];
+  reviews[modalTargetId].push({ name, text, rating, date: new Date().toISOString() });
+  saveReviews(reviews);
+  document.getElementById('reviewStatus').innerText='Thanks! Review saved locally.';
+  // update UI
+  renderReviewsFor(modalTargetId);
+  renderBusinesses();
+  setTimeout(()=>{ closeReviewModal() },900);
+}
+
+/* ---------- deals ---------- */
+function showDeal(id){
+  const b = BUSINESSES.find(bb=>bb.id===id);
+  alert(`${b.name} — Deal:\n\n${b.deal}`);
+}
+
+/* ---------- schools ---------- */
+const SCHOOLS = [
+  {name:'Mater Lakes Academy', email:'gcastillo@materlakes.org', city:'Hialeah Gardens, FL'},
+  {name:'Miami Senior High School', email:'vcuevas@dadeschools.net', city:'Miami, FL'},
+  {name:'Coral Gables Senior High School', email:'ssanz@dadeschools.net', city:'Coral Gables, FL'},
+  {name:'Pine Crest School', email:'kathleen.sullivan@pinecrest.edu', city:'Boca Raton/Miami'},
+  {name:'South Broward High School', email:'luisanatalia.rebellon@browardschools.com', city:'Hollywood, FL'},
+  {name:'West Boca Raton Community High School', email:'kristin.wasserman@palmbeachschools.org', city:'Boca Raton, FL'},
+  {name:'Doral Academy Charter High School', email:'Cferralls@doralacademyprep.org', city:'Doral, FL'}
+];
+
+function renderSchools(){
+  const grid = document.getElementById('schoolsGrid');
+  grid.innerHTML = '';
+  SCHOOLS.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className='school-card';
+    el.innerHTML = `<strong>${s.name}</strong><div class="small">${s.city}</div><div style="margin-top:8px"><button class="btn secondary" onclick="showSchoolEmail(event,${i})">Show Counselor Email</button></div><div class="email-card" id="school-email-${i}"></div>`;
+    grid.appendChild(el);
+  });
+}
+function showSchoolEmail(e,idx){
+  e.stopPropagation();
+  const card = document.getElementById('school-email-'+idx);
+  const s = SCHOOLS[idx];
+  card.innerHTML = `<strong>Email:</strong> <a href="mailto:${s.email}" style="color:#08161a;font-weight:700">${s.email}</a>`;
+  card.style.display = 'block';
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ---------- reviews listing ---------- */
+function renderAllReviewsList(){
+  const all = loadReviews();
+  const out = document.getElementById('allReviews');
+  const entries = [];
+  Object.keys(all).forEach(bid=>{
+    const b = BUSINESSES.find(x=>x.id===bid);
+    all[bid].forEach(r=> entries.push({biz:b.name, rating:r.rating, text:r.text, name:r.name, date:r.date}));
+  });
+  if(!entries.length){ out.innerHTML = '<div class="small muted">No reviews yet. Be the first to leave one!</div>'; return; }
+  entries.sort((a,b)=> new Date(b.date) - new Date(a.date));
+  out.innerHTML = entries.map(e=>`<div style="background:rgba(255,255,255,0.03);padding:10px;border-radius:8px;margin-bottom:8px"><strong>${escapeHtml(e.biz)}</strong> — <span class="stars">${'★'.repeat(e.rating)}${'☆'.repeat(5-e.rating)}</span><div style="margin-top:6px">${escapeHtml(e.text)}</div><div style="margin-top:6px;font-size:.85rem;opacity:.8">${escapeHtml(e.name)} • ${new Date(e.date).toLocaleString()}</div></div>`).join('');
+}
+
+/* ---------- contact form AJAX to Formsubmit.co ---------- */
+const contactForm = document.getElementById('contactForm');
+contactForm.addEventListener('submit', async function(e){
+  e.preventDefault();
+  const status = document.getElementById('contactStatus');
+  status.innerText = 'Sending...';
+  const data = new FormData(contactForm);
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/Sbrav002@mater.colegia.org', {
+      method:'POST', body: data, headers: { 'Accept':'application/json' }
+    });
+    const json = await res.json();
+    if(json.success || res.status === 200){
+      status.innerText = 'Message sent — thank you!';
+      contactForm.reset();
+      setTimeout(()=>status.innerText='',2500);
+    } else {
+      status.innerText = 'Could not send — try again.';
+    }
+  } catch(err){
+    status.innerText = 'Network error — try again later.';
+    console.error(err);
+  }
+});
+
+/* ---------- helpers ---------- */
+function escapeHtml(str){ return (str+'').replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- init ---------- */
+function init(){
+  // pre-populate some sample localStorage data if empty (optional)
+  if(!localStorage.getItem(LS_REV_KEY)){
+    // example tiny starter review for Panther Coffee (to show UI)
+    const starter = {}; starter['panther']=[{name:'LocalUser', text:'Great coffee & friendly staff!', rating:5, date: new Date().toISOString()}];
+    saveReviews(starter);
+  }
+  // render
+  renderBusinesses();
+  renderSchools();
+  // scroll-linked fade-ins (IntersectionObserver)
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting) en.target.style.opacity = 1, en.target.style.transform='none';
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll('section, .card, .school-card').forEach(el=>{
+    el.style.opacity = 0; el.style.transform = 'translateY(12px)'; io.observe(el);
+  });
+}
+init();
+
+/* auto-close review modal on escape */
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeReviewModal(); });
+
+</script>
+</body>
+</html>
